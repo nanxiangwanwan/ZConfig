@@ -296,6 +296,26 @@ func (z *ZConfig) GetByGroup(group string) (*Values, error) {
 	return z.getKeys(context.Background(), keys)
 }
 
+// GetGroups returns all non-empty registered groups from memory in ascending order.
+// It does not query MongoDB.
+func (z *ZConfig) GetGroups() []string {
+	z.mu.RLock()
+	groups := make(map[string]struct{})
+	for _, attribute := range z.attributes {
+		if attribute.Group != "" {
+			groups[attribute.Group] = struct{}{}
+		}
+	}
+	z.mu.RUnlock()
+
+	result := make([]string, 0, len(groups))
+	for group := range groups {
+		result = append(result, group)
+	}
+	sort.Strings(result)
+	return result
+}
+
 func (z *ZConfig) getKeys(parent context.Context, keys []string) (*Values, error) {
 	ctx, cancel := context.WithTimeout(parent, defaultOperationTimeout)
 	defer cancel()

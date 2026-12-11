@@ -108,3 +108,19 @@ func TestValuesUnmarshal(t *testing.T) {
 		t.Fatalf("got %#v", target)
 	}
 }
+
+func TestGetGroups(t *testing.T) {
+	z := newZConfig(nil, nil, false)
+	if err := z.Register(
+		ConfigAttribute{Key: "payment_enabled", Group: "payment", VType: ValueTypeBoolean},
+		ConfigAttribute{Key: "site_name", Group: "system", VType: ValueTypeString},
+		ConfigAttribute{Key: "payment_limit", Group: "payment", VType: ValueTypeNumber},
+		ConfigAttribute{Key: "no_group", VType: ValueTypeString},
+	); err != nil {
+		t.Fatal(err)
+	}
+	groups := z.GetGroups()
+	if len(groups) != 2 || groups[0] != "payment" || groups[1] != "system" {
+		t.Fatalf("got %#v, want [payment system]", groups)
+	}
+}

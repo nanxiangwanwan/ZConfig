@@ -161,6 +161,13 @@ payment, err := zc.GetByGroup("payment")
 amount, err := payment.GetInt64("withdraw_min_amount")
 ```
 
+获取全部已注册分组（仅从内存读取，不查询 MongoDB）：
+
+```go
+groups := zc.GetGroups()
+// []string{"payment", "system", "user"}
+```
+
 冷缓存时，批量读取会用一次 MongoDB `$in` 查询加载所有缺失 Key，不会逐个 Key 请求数据库。
 
 按位标志类型，命中任意一位即返回：
